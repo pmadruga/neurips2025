@@ -2,7 +2,7 @@
 
 ## Overview: The Evolution of Retrieval-Augmented Systems
 
-This document synthesizes the key insights from 8 papers on information retrieval, ranking, and retrieval-augmented generation (RAG). Together, these papers tell a cohesive story about how modern AI systems can more effectively find, rank, and utilize information.
+This document synthesizes the key insights from 14 papers on information retrieval, ranking, and retrieval-augmented generation (RAG). Together, these papers tell a cohesive story about how modern AI systems can more effectively find, rank, and utilize information, with a particular emphasis on graph-based knowledge representation and adaptive computation.
 
 ---
 
@@ -21,12 +21,14 @@ This document synthesizes the key insights from 8 papers on information retrieva
 ## Common Themes
 
 ### 1. Adaptive Computation
-Four papers explicitly address the need for systems to adapt their computation based on task difficulty:
+Six papers explicitly address the need for systems to adapt their computation based on task difficulty:
 
 - **AcuRank (Paper 5)**: Adapts the number of reranking calls based on ranking uncertainty
 - **InForage (Paper 3)**: Adapts the number of search iterations based on information needs
 - **ExSearch (Paper 1)**: Iteratively searches until sufficient information is gathered
 - **RAGRouter (Paper 8)**: Routes queries to different LLMs based on retrieval context
+- **Adaptive Beam Search (Paper 10)**: Terminates search when results are "good enough"
+- **GraphFlow (Paper 11)**: Samples diverse paths proportional to rewards
 
 **The meta-principle**: "Allocate computational resources where uncertainty is highest"
 
@@ -66,11 +68,32 @@ Recognition that existing benchmarks are inadequate:
 
 **The problem**: Overfitting to static benchmarks doesn't generalize to real-world use
 
+### 6. Graph-Based Knowledge Representation
+Five papers explore using knowledge graphs for structured retrieval:
+
+- **RAG4GFM (Paper 9)**: Multi-level graph indexing for foundation model updates
+- **GraphFlow (Paper 11)**: GFlowNets for diverse knowledge graph traversal
+- **CoRGII (Paper 12)**: Graph tokenization for inverted index search
+- **HyperGraphRAG (Paper 13)**: N-ary relationships preserving complete contexts
+- **GFM-RAG (Paper 14)**: Pre-trained GNN for single-step multi-hop reasoning
+
+**Common insight**: Graphs preserve relational structure that text decomposition loses
+
+### 7. Efficiency Through Structure
+Leveraging structural patterns for computational gains:
+
+- **BlockRank (Paper 2)**: Structured sparse attention (98-99% reduction)
+- **Adaptive Beam Search (Paper 10)**: Distance-based early termination
+- **CoRGII (Paper 12)**: Inverted indices reduce candidates by 50-60%
+- **GFM-RAG (Paper 14)**: Single-step multi-hop (30× faster than iterative)
+
+**Pattern**: Exploit domain structure to skip unnecessary computation
+
 ---
 
-## The Three Pillars
+## The Four Pillars
 
-These 8 papers can be organized into three fundamental pillars of RAG systems:
+These 14 papers can be organized into four fundamental pillars of RAG systems:
 
 ### Pillar 1: Retrieval Strategy (Papers 1, 3)
 **How to search for information**
@@ -86,21 +109,23 @@ These 8 papers can be organized into three fundamental pillars of RAG systems:
 - ExSearch focuses on self-training from model's own trajectories
 - InForage focuses on reward shaping to incentivize good search behavior
 
-### Pillar 2: Ranking Efficiency (Papers 2, 5)
-**How to efficiently rank retrieved documents**
+### Pillar 2: Ranking & Search Efficiency (Papers 2, 5, 10)
+**How to efficiently rank and search for documents**
 
 | Paper | Core Innovation | Key Technique |
 |-------|----------------|---------------|
 | **BlockRank** | Scalable ranking through sparse attention | Structured attention masks |
 | **AcuRank** | Adaptive reranking with uncertainty | TrueSkill + Bayesian updates |
+| **Adaptive Beam Search** | Distance-based early termination | Stopping criterion: `(1+γ)·d_found ≤ d_frontier` |
 
-**Common goal**: Make ranking more efficient without sacrificing accuracy
+**Common goal**: Make retrieval/ranking more efficient without sacrificing accuracy
 
 **Difference**:
 - BlockRank addresses architectural efficiency (attention complexity)
 - AcuRank addresses computational efficiency (adaptive iteration)
+- Adaptive Beam Search addresses search efficiency (when to stop)
 
-**Complementary**: Could combine BlockRank's efficient architecture with AcuRank's adaptive strategy
+**Complementary**: Could combine BlockRank's efficient architecture with AcuRank's adaptive strategy and Adaptive Beam Search's stopping criterion
 
 ### Pillar 3: System Design & Evaluation (Papers 4, 6, 7, 8)
 **How to build, evaluate, and route RAG systems**
@@ -118,6 +143,28 @@ These 8 papers can be organized into three fundamental pillars of RAG systems:
 - Benchmarks must be realistic and avoid contamination (FreshStack)
 - Different task types require different RAG strategies (HawkBench)
 - LLM capabilities change when documents are added (RAGRouter)
+
+### Pillar 4: Graph-Based RAG (Papers 9, 11, 12, 13, 14)
+**How to leverage graph structures for retrieval**
+
+| Paper | Core Innovation | Key Technique |
+|-------|----------------|---------------|
+| **RAG4GFM** | Multi-level graph indexing | HNSW + task-aware retrieval |
+| **GraphFlow** | Diverse KG traversal | Generative Flow Networks (GFlowNets) |
+| **CoRGII** | Graph tokenization for IR | Differentiable tokenization + inverted index |
+| **HyperGraphRAG** | N-ary relationship modeling | Hypergraphs with natural language edges |
+| **GFM-RAG** | Foundation model for graphs | Pre-trained 6-layer query-dependent GNN |
+
+**Common goal**: Preserve structural and relational information that text-only RAG loses
+
+**Difference**:
+- RAG4GFM: Efficient graph updates without retraining (7× faster)
+- GraphFlow: Diversity-aware retrieval (10% over GPT-4o)
+- CoRGII: Text-IR speed for graphs (50-60% fewer candidates)
+- HyperGraphRAG: Complete context preservation (+7.45% F1)
+- GFM-RAG: Zero-shot multi-hop reasoning (30× faster than iterative)
+
+**Complementary**: These approaches could be combined - use GFM-RAG's foundation model with HyperGraphRAG's n-ary structures and CoRGII's efficient indexing
 
 ---
 
@@ -182,6 +229,54 @@ These 8 papers can be organized into three fundamental pillars of RAG systems:
 **Insight**: LLM capabilities change when documents are provided
 
 **Key quote from analysis**: "First routing method to explicitly model how retrieved documents dynamically shift LLM capabilities"
+
+### Paper 9: RAG4GFM (Graph RAG for Foundation Models)
+**Position in pipeline**: Graph knowledge updating
+**Unique contribution**: Multi-level graph indexing for GFM knowledge updates
+**Addresses**: Expensive retraining and hallucinations in graph foundation models
+**Enables**: Papers 11-14 - graph-based retrieval strategies
+
+**Key insight**: 7× faster updates and 60% less memory than fine-tuning
+
+### Paper 10: Adaptive Beam Search (Distance-Based Early Termination)
+**Position in pipeline**: Nearest neighbor search optimization
+**Unique contribution**: Distance-based stopping criterion for ANN search
+**Addresses**: Wasteful computation when results are "good enough"
+**Synergizes with**: Papers 2, 5 - efficiency in ranking and retrieval
+
+**Key formula**: Stop when `(1+γ)·d_found ≤ d_frontier`
+
+### Paper 11: GraphFlow (GFlowNets for Diverse KG Retrieval)
+**Position in pipeline**: Knowledge graph traversal
+**Unique contribution**: Diverse path sampling using Generative Flow Networks
+**Addresses**: Single-best retrieval missing diverse perspectives
+**Builds on**: Paper 1's iterative search, extends to graph structures
+
+**Key result**: +10% improvement over GPT-4o with enhanced diversity
+
+### Paper 12: CoRGII (Graph Inverted Indices)
+**Position in pipeline**: First-stage graph retrieval
+**Unique contribution**: Converts graphs to discrete tokens for inverted index search
+**Addresses**: O(n) complexity of comparing all graphs
+**Enables**: Text-IR speed for graph retrieval (50-60% candidate reduction)
+
+**Key innovation**: Differentiable tokenization via Gumbel-Softmax
+
+### Paper 13: HyperGraphRAG (N-ary Relationship Modeling)
+**Position in pipeline**: Knowledge representation
+**Unique contribution**: Hypergraphs preserve complete n-ary contexts
+**Addresses**: Information loss from binary graph decomposition
+**Theoretical**: Proves binary graphs lose entropy
+
+**Key result**: +7.45% F1, +7.62% retrieval similarity across 4 domains
+
+### Paper 14: GFM-RAG (Graph Foundation Model for RAG)
+**Position in pipeline**: Pre-trained graph reasoning
+**Unique contribution**: First graph foundation model that generalizes across domains
+**Addresses**: Domain-specific fine-tuning for each dataset
+**Architecture**: 6-layer query-dependent GNN trained on 60 KGs, 14M+ triples
+
+**Key result**: 87.1% Recall@5, 30× faster than iterative methods, +18.9% zero-shot transfer
 
 ---
 
@@ -256,11 +351,60 @@ v'_k = v_k + v_f
 - The model's information state evolves with each retrieval
 - This is knowledge shift in action
 
+### Insight 5: The Graph Structure Advantage
+**Papers involved**: 9 (RAG4GFM), 11 (GraphFlow), 12 (CoRGII), 13 (HyperGraphRAG), 14 (GFM-RAG)
+
+Five papers demonstrate that graph-based knowledge representation significantly outperforms text-only approaches:
+
+**Why graphs matter**:
+1. **Preserve relationships**: Text decomposition breaks entity connections
+2. **Enable multi-hop**: Graph traversal finds paths between distant entities
+3. **Support diversity**: Multiple paths provide varied perspectives
+4. **Maintain completeness**: N-ary relations keep full context
+
+**Evidence across papers**:
+
+| Paper | Key Benefit | Performance Gain |
+|-------|-------------|------------------|
+| RAG4GFM | Fast updates without retraining | 7× faster, 60% less memory |
+| GraphFlow | Diverse retrieval paths | +10% over GPT-4o |
+| CoRGII | Efficient graph search | 50-60% candidate reduction |
+| HyperGraphRAG | Complete context preservation | +7.45% F1 score |
+| GFM-RAG | Single-step multi-hop | 30× faster than iterative |
+
+**The spectrum of graph approaches**:
+```
+Text-only RAG → Binary KG → Hypergraph → Pre-trained GNN
+(Loses structure) → (Binary relations) → (N-ary relations) → (Foundation model)
+```
+
+**Key insight**: The more structure you preserve, the better the retrieval quality
+
+### Insight 6: Efficiency-Accuracy Trade-offs
+**Papers involved**: 2 (BlockRank), 5 (AcuRank), 10 (Adaptive Beam Search), 12 (CoRGII), 14 (GFM-RAG)
+
+Multiple papers show you can achieve BETTER accuracy with LESS computation:
+
+| Paper | Computational Saving | Accuracy Change |
+|-------|---------------------|-----------------|
+| BlockRank | 98-99% fewer comparisons | +0.015 MRR (better!) |
+| AcuRank | 25% fewer reranking calls | +0.2 to +7.0 NDCG (better!) |
+| Adaptive Beam Search | 10-50% fewer distance computations | Maintains recall guarantee |
+| CoRGII | 50-60% fewer candidates | +15% MAP (better!) |
+| GFM-RAG | 30× faster than iterative | 87.1% recall (competitive) |
+
+**The counter-intuitive pattern**: Smart computation often beats brute force
+- Adaptive strategies outperform fixed schedules
+- Structured sparsity outperforms full attention
+- Early termination with guarantees outperforms exhaustive search
+
+**Why this works**: Focus resources where they matter most (the uncertainty principle)
+
 ---
 
 ## The Complete RAG Pipeline
 
-Synthesizing all 8 papers, here's what a state-of-the-art RAG system should look like:
+Synthesizing all 14 papers, here's what a state-of-the-art RAG system should look like:
 
 ### Stage 1: Query Analysis & Routing (Paper 8)
 ```
@@ -273,7 +417,7 @@ Output: Selected LLM + routing decision
 
 **Why needed**: Different LLMs excel at different tasks with different documents
 
-### Stage 2: Iterative Retrieval-Reasoning (Papers 1, 3)
+### Stage 2A: Text-Based Iterative Retrieval (Papers 1, 3)
 ```
 Loop until sufficient information:
   ↓
@@ -292,10 +436,35 @@ Loop until sufficient information:
 - ExSearch: If you want self-training without RL
 - InForage: If you want explicit reward shaping for search behavior
 
-### Stage 3: Efficient Ranking (Papers 2, 5)
+### Stage 2B: Graph-Based Retrieval (Papers 9, 11-14)
+```
+Alternative/Complementary to text retrieval:
+  ↓
+  Extract entities from query
+  ↓
+  Choose graph approach:
+    - Single-step multi-hop: GFM-RAG (Paper 14) - 30× faster
+    - Diverse paths: GraphFlow (Paper 11) - varied perspectives
+    - Fast indexing: CoRGII (Paper 12) - 50-60% reduction
+    - Complete contexts: HyperGraphRAG (Paper 13) - n-ary relations
+    - Foundation model: RAG4GFM (Paper 9) - task-adaptive
+  ↓
+  Retrieve relevant subgraphs + associated documents
+```
+
+**Why needed**: Preserves relational structure and enables efficient multi-hop reasoning
+
+**When to use graph vs text**:
+- Graph: Multi-hop questions, structured domains, relationship-heavy queries
+- Text: Unstructured content, semantic similarity, passage-level reasoning
+- Hybrid: Best of both (combine text chunks with graph facts)
+
+### Stage 3: Efficient Ranking (Papers 2, 5, 10)
 ```
 Input: Retrieved documents (possibly from multiple iterations)
 ↓
+Nearest neighbor search with Adaptive Beam Search (Paper 10)
+  ↓ (distance-based early termination)
 Initial ranking with BlockRank (Paper 2)
   ↓ (sparse attention for efficiency)
 Adaptive reranking with AcuRank (Paper 5)
@@ -303,9 +472,10 @@ Adaptive reranking with AcuRank (Paper 5)
 Output: Final ranked list
 ```
 
-**Why both**:
-- BlockRank provides efficient architecture (O(n) vs O(n²))
-- AcuRank provides adaptive computation (focus on uncertain docs)
+**Why all three**:
+- Adaptive Beam Search: Efficient nearest neighbor search (10-50% savings)
+- BlockRank: Efficient architecture (O(n) vs O(n²))
+- AcuRank: Adaptive computation (focus on uncertain docs, 25% fewer calls)
 
 ### Stage 4: Generation
 ```
@@ -390,6 +560,73 @@ Test on diverse benchmarks:
 - Adapt search strategy based on RAG capability of target LLM
 
 **Expected benefit**: More effective document retrieval tailored to downstream model
+
+### Synthesis Opportunity 6: Hypergraph Foundation Models
+**Combine**: Papers 13 (HyperGraphRAG) + 14 (GFM-RAG)
+
+**Idea**: Train a foundation model on hypergraphs instead of binary graphs
+
+**Why**:
+- HyperGraphRAG shows n-ary relations preserve +7.45% more information
+- GFM-RAG demonstrates foundation models enable zero-shot transfer
+- Combining: Pre-trained model that generalizes AND preserves complete contexts
+
+**Expected benefit**: Best of both - generalization across domains + complete relationship preservation
+
+### Synthesis Opportunity 7: Efficient Graph Indexing with Pre-training
+**Combine**: Papers 12 (CoRGII) + 14 (GFM-RAG)
+
+**Idea**: Use GFM-RAG's pre-trained embeddings as input to CoRGII's tokenization
+
+**Why**:
+- CoRGII needs good graph embeddings for tokenization
+- GFM-RAG provides semantically rich, pre-trained graph embeddings
+- CoRGII's inverted index provides 50-60% candidate reduction
+
+**Implementation**:
+1. Use GFM-RAG's 6-layer GNN to encode graphs
+2. Feed embeddings to CoRGII's tokenizer
+3. Build inverted index for fast retrieval
+4. Use GFM-RAG for final reranking
+
+**Expected benefit**: Fast first-stage retrieval (CoRGII) + accurate reranking (GFM-RAG)
+
+### Synthesis Opportunity 8: Diverse Multi-Hop with Flow Networks
+**Combine**: Papers 11 (GraphFlow) + 14 (GFM-RAG)
+
+**Idea**: Use GFlowNets to sample diverse paths in GFM-RAG's knowledge graph
+
+**Why**:
+- GraphFlow provides diversity through proportional sampling
+- GFM-RAG provides fast multi-hop reasoning
+- Combining: Fast AND diverse multi-hop retrieval
+
+**Expected benefit**: 30× speedup (from GFM-RAG) + diverse perspectives (from GraphFlow)
+
+### Synthesis Opportunity 9: Adaptive Graph RAG
+**Combine**: Papers 5 (AcuRank) + 9 (RAG4GFM)
+
+**Idea**: Apply uncertainty-driven adaptive computation to graph retrieval
+
+**How**:
+- Use AcuRank's TrueSkill to model uncertainty in retrieved subgraphs
+- Iteratively refine graph retrieval for uncertain results
+- Stop when confidence is high
+
+**Expected benefit**: Reduce graph retrieval overhead while maintaining quality
+
+### Synthesis Opportunity 10: Unified Text-Graph RAG
+**Combine**: Papers 1-3 (Text RAG) + Papers 9, 11-14 (Graph RAG)
+
+**Idea**: Seamlessly blend text and graph retrieval in a single system
+
+**Architecture**:
+1. Query analysis determines text/graph relevance
+2. Parallel retrieval from both modalities
+3. Cross-modal fusion (text chunks + graph facts)
+4. Unified ranking considering both types
+
+**Expected benefit**: Comprehensive knowledge retrieval leveraging complementary strengths
 
 ---
 
@@ -520,11 +757,15 @@ ExSearch's EM framework naturally creates a curriculum:
 
 | Paper | Efficiency Metric | Improvement |
 |-------|------------------|-------------|
-| BlockRank | Time to rank 100 docs | ~4-5x faster than full attention |
+| BlockRank | Time to rank 100 docs | ~4-5× faster than full attention |
 | AcuRank | Number of reranking calls | 25% reduction (26.4 → 19.7 calls) |
+| Adaptive Beam Search | Distance computations | 10-50% fewer operations |
 | InForage | Avg. search iterations | 4.7 per question (adaptive) |
 | ExSearch | Retrieval precision | +7.8% F1 score average |
-| RAGRouter | Latency-aware routing | 64.3ms vs 2800ms (45x faster) |
+| RAGRouter | Latency-aware routing | 64.3ms vs 2800ms (45× faster) |
+| RAG4GFM | Knowledge updates | 7× faster than fine-tuning |
+| CoRGII | Candidate evaluation | 50-60% reduction |
+| GFM-RAG | Multi-hop reasoning | 30× faster than iterative |
 
 ### Accuracy Gains Across Papers
 
@@ -535,6 +776,11 @@ ExSearch's EM framework naturally creates a curriculum:
 | AcuRank | NDCG@10 | +0.2 to +7.0 points |
 | BlockRank | MS MARCO MRR@10 | 0.471 vs 0.456 (RankGPT) |
 | RAGRouter | Avg. accuracy | +3.61% vs best single LLM |
+| RAG4GFM | Node classification | +6.11% (Computers dataset) |
+| GraphFlow | STaRK benchmark | +10% over GPT-4o |
+| CoRGII | MAP (COX2) | 0.50 vs 0.35 (NeuroMatch) |
+| HyperGraphRAG | F1 Score | +7.45%, Retrieval +7.62% |
+| GFM-RAG | HotpotQA Recall@5 | 87.1%, +18.9% zero-shot |
 
 ### Common Hyperparameters
 
@@ -550,7 +796,7 @@ ExSearch's EM framework naturally creates a curriculum:
 
 ## Final Reflection
 
-These 8 papers collectively represent a paradigm shift in how we think about information retrieval and RAG systems:
+These 14 papers collectively represent a paradigm shift in how we think about information retrieval and RAG systems:
 
 ### From Static to Adaptive
 - **Old paradigm**: Fixed retrieval → Fixed ranking → Generation
@@ -568,9 +814,9 @@ These 8 papers collectively represent a paradigm shift in how we think about inf
 - **Old paradigm**: Optimize retrieval, ranking, generation separately
 - **New paradigm**: Jointly optimize the entire pipeline
 
-### The Meta-Principle Underlying All 8 Papers
+### The Meta-Principles Underlying All 14 Papers
 
-**"Focus computational resources where uncertainty is highest and skip operations where confidence is already high"**
+**Principle 1: "Focus computational resources where uncertainty is highest and skip operations where confidence is already high"**
 
 This appears in:
 - **ExSearch**: Iterative search until sufficient information
@@ -580,7 +826,17 @@ This appears in:
 - **AcuRank**: Rerank only uncertain documents
 - **HawkBench**: Identify which task types are hard for each method
 - **RAGRouter**: Route to appropriate models based on context
-- **Paper 7**: (Pending clarification due to directory mismatch)
+- **Adaptive Beam Search**: Terminate when results are good enough
+- **GraphFlow**: Sample diverse paths proportionally to rewards
+
+**Principle 2: "Preserve structure to preserve information"**
+
+This appears in:
+- **RAG4GFM**: Multi-level indexing preserves graph structure
+- **GraphFlow**: Graph traversal maintains entity relationships
+- **CoRGII**: Tokenization preserves graph topology
+- **HyperGraphRAG**: N-ary relations preserve complete contexts (proven via entropy)
+- **GFM-RAG**: Pre-trained on graph structure for generalization
 
 ---
 
@@ -588,14 +844,30 @@ This appears in:
 
 For someone new to this space:
 
-1. **Start with**: Paper 4 (FreshStack) - Understand what realistic RAG tasks look like
-2. **Then**: Paper 6 (HawkBench) - Understand task diversity in RAG
-3. **Then**: Paper 1 (ExSearch) - Learn iterative search basics
-4. **Then**: Paper 3 (InForage) - See advanced iterative search with RL
-5. **Then**: Paper 2 (BlockRank) - Understand ranking efficiency
-6. **Then**: Paper 5 (AcuRank) - See adaptive ranking in action
-7. **Then**: Paper 8 (RAGRouter) - Understand system-level optimization
-8. **Finally**: This synthesis document - Connect everything together
+**Phase 1: Foundations - Understanding the Landscape**
+1. **Paper 4 (FreshStack)** - Understand what realistic RAG tasks look like
+2. **Paper 6 (HawkBench)** - Understand task diversity and stratification in RAG
+
+**Phase 2: Text-Based RAG - Core Techniques**
+3. **Paper 1 (ExSearch)** - Learn iterative search basics with self-incentivization
+4. **Paper 3 (InForage)** - See advanced iterative search with RL and foraging
+5. **Paper 2 (BlockRank)** - Understand ranking efficiency through sparse attention
+6. **Paper 5 (AcuRank)** - See adaptive ranking with uncertainty quantification
+7. **Paper 10 (Adaptive Beam Search)** - Learn distance-based early termination
+
+**Phase 3: Graph-Based RAG - Structural Approaches**
+8. **Paper 13 (HyperGraphRAG)** - Understand why graphs preserve more information (with proof)
+9. **Paper 14 (GFM-RAG)** - See foundation models for graph reasoning
+10. **Paper 9 (RAG4GFM)** - Learn multi-level graph indexing for knowledge updates
+11. **Paper 11 (GraphFlow)** - Understand diverse retrieval through GFlowNets
+12. **Paper 12 (CoRGII)** - See efficient graph search via tokenization
+
+**Phase 4: System Integration**
+13. **Paper 8 (RAGRouter)** - Understand document-aware LLM routing
+14. **This synthesis document** - Connect everything together and see synthesis opportunities
+
+**Alternative quick path** (core innovations only):
+1. FreshStack (4) → HyperGraphRAG (13) → GFM-RAG (14) → AcuRank (5) → This synthesis
 
 ---
 
@@ -631,6 +903,6 @@ For someone new to this space:
 
 ---
 
-*This synthesis was created by analyzing 8 NeurIPS 2025 papers on retrieval, ranking, and RAG systems. Each paper's Feynman technique analysis is available in its respective directory.*
+*This synthesis was created by analyzing 14 NeurIPS 2025 papers on retrieval, ranking, and RAG systems. Each paper's Feynman technique analysis is available in its respective directory.*
 
-**Last updated**: 2025-12-12
+**Last updated**: 2025-12-30

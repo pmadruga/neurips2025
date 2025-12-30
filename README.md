@@ -1,21 +1,38 @@
 # NeurIPS 2025 - Information Retrieval Papers
 
-Feynman Technique analyses of 8 Information Retrieval papers from NeurIPS 2025 covering retrieval-augmented generation (RAG), document ranking, and search systems.
+Feynman Technique analyses of 14 Information Retrieval papers from NeurIPS 2025 covering retrieval-augmented generation (RAG), document ranking, search systems, and graph-based retrieval.
 
 ## Overview
 
 This repository contains in-depth analyses of state-of-the-art Information Retrieval research from NeurIPS 2025. Each paper is analyzed using the **Feynman Technique** - explaining complex concepts in simple terms with analogies and practical examples.
 
+Papers were discovered using [NeurIPS Zero Entropy Search](https://neurips.zeroentropy.dev/).
+
 ## Papers
 
+### Iterative Search & Reasoning
 1. **ExSearch** - Iterative Self-Incentivization for multi-hop search (+7.8% F1)
-2. **BlockRank** - Scalable ranking via structured sparse attention (4-5x faster)
-3. **InForage** - Search-enhanced reasoning with information foraging (74.1% success)
-4. **FreshStack** - Realistic benchmarks from Stack Overflow + GitHub
-5. **AcuRank** - Uncertainty-aware adaptive reranking (25% fewer calls)
-6. **HawkBench** - 4-level RAG evaluation framework
-7. **CoopRAG** - [Note: directory contains HawkBench duplicate]
-8. **RAGRouter** - Document-aware LLM routing (+3.61% accuracy)
+2. **InForage** - Search-enhanced reasoning with information foraging (74.1% success)
+
+### Ranking & Efficiency
+3. **BlockRank** - Scalable ranking via structured sparse attention (4-5x faster)
+4. **AcuRank** - Uncertainty-aware adaptive reranking (25% fewer calls)
+5. **Adaptive Beam Search** - Distance-based termination for ANN search (10-50% fewer computations)
+
+### Graph-Based RAG
+6. **RAG4GFM** - Graph RAG for foundation models (7x faster updates, 60% less memory)
+7. **GraphFlow** - Flow-based KG retrieval with diversity (~10% over GPT-4o)
+8. **HyperGraphRAG** - N-ary relationship modeling (+7.45 F1 improvement)
+9. **GFM-RAG** - Graph foundation model with zero-shot transfer (87.1% recall)
+10. **CoRGII** - Graph tokenization for inverted indices (50% retrieval reduction)
+
+### Evaluation & Benchmarking
+11. **FreshStack** - Realistic benchmarks from Stack Overflow + GitHub
+12. **HawkBench** - 4-level RAG evaluation framework
+13. **CoopRAG** - [Note: directory contains HawkBench duplicate]
+
+### System Design
+14. **RAGRouter** - Document-aware LLM routing (+3.61% accuracy)
 
 ## Repository Structure
 
@@ -31,17 +48,19 @@ neurips2025/
 ├── paper3_inforage/
 │   ├── paper.pdf
 │   └── feynman_analysis.md
-└── ... (8 papers total)
+└── ... (14 papers total)
 ```
 
 ## Key Insights
 
 The papers share a common theme: **"Focus computational resources where uncertainty is highest and skip operations where confidence is already high"**
 
-Three main pillars emerge:
-- **Retrieval Strategy** (Papers 1, 3): Iterative search vs single-pass retrieval
-- **Ranking Efficiency** (Papers 2, 5): Sparse attention and adaptive reranking
-- **System Design** (Papers 4, 6, 8): Evaluation frameworks and intelligent routing
+Main themes emerge:
+- **Iterative Search** (Papers 1, 2): Multi-hop reasoning and information foraging
+- **Ranking Efficiency** (Papers 3, 4, 5): Sparse attention, adaptive reranking, and beam search
+- **Graph-Based RAG** (Papers 6-10): Foundation models, flow networks, hypergraphs, and tokenization
+- **Evaluation & Benchmarking** (Papers 11, 12): Realistic datasets and multi-level frameworks
+- **System Design** (Paper 14): Intelligent routing and adaptive architectures
 
 See [`papers_synthesis.md`](papers_synthesis.md) for detailed cross-paper analysis.
 
@@ -61,7 +80,7 @@ Each `feynman_analysis.md` includes:
 
 **For research context**: Start with [`papers_synthesis.md`](papers_synthesis.md)
 
-**Recommended order**: Paper 4 → 6 → 1 → 3 → 2 → 5 → 8 → Synthesis
+**Recommended order**: Paper 11 → 12 → 1 → 2 → 9 → 7 → 8 → 6 → 10 → 3 → 4 → 5 → 14 → Synthesis
 
 ## The Feynman Technique
 
@@ -75,4 +94,10 @@ This ensures deep understanding rather than superficial memorization.
 
 ---
 
-**Last Updated**: December 12, 2024
+## Disclaimer
+
+This repository may not include all relevant Information Retrieval papers from NeurIPS 2025. If you notice any missing papers or have suggestions for additional analyses, please contact me at https://github.com/pmadruga.
+
+---
+
+**Last Updated**: December 29, 2025
