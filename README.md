@@ -94,9 +94,15 @@ This ensures deep understanding rather than superficial memorization.
 
 ---
 
-## Disclaimer
+## ⚠️ Disclaimer & Contributions
 
-This repository may not include all relevant Information Retrieval papers from NeurIPS 2025. If you notice any missing papers or have suggestions for additional analyses, please contact me at https://github.com/pmadruga.
+**Important**: This repository may not include all relevant Information Retrieval papers from NeurIPS 2025. The papers included here were discovered through [NeurIPS Zero Entropy Search](https://neurips.zeroentropy.dev/), but there's a chance that other relevant papers exist.
+
+**Found a missing paper?** Contributions are welcome! If you notice any missing papers or have suggestions for additional analyses, please:
+- Open a Pull Request with the paper and analysis (following the Feynman Technique format)
+- Or open an Issue at https://github.com/pmadruga/neurips2025
+
+Your contributions help make this a more comprehensive resource for the community!
 
 ---
 
